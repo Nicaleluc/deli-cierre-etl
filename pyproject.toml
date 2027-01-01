@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "deli-cierre-etl"
+version = "0.1.0"
+description = "Circuito de cierre de tickets: recoleccion, analisis, carga de lotes, registro y enlaces del grafo."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12"
+dependencies = ["azure-functions>=1.18,<2", "pyodbc>=5", "azure-identity>=1.15", "openai>=1.40", "requests>=2.31"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["cli*", "config*", "etl*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

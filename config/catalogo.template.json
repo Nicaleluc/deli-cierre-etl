@@ -1,0 +1,29 @@
+{
+ "categorias": {
+  "Comprobantes / Facturación": {
+   "Emisión de facturas": "error o falla al emitir o imprimir una factura",
+   "Anulación y notas de crédito o débito": "anular o corregir comprobantes"
+  },
+  "Caja y tesorería": {
+   "Caja y diferencias": "faltantes, sobrantes, movimientos de caja",
+   "Cheques": "cartera, rechazados, talonarios",
+   "Vales": "vales de clientes"
+  },
+  "Artículo / Stock": {
+   "Alta y modificación de artículos": "crear, habilitar o borrar artículos",
+   "Precios": "listas y cambios de precio",
+   "Stock y movimientos": "existencias, ingresos, egresos, transferencias"
+  },
+  "Usuarios / Acceso": {
+   "Contraseñas y bloqueos": "no puede entrar, clave",
+   "Altas y permisos": "crear usuarios, roles, permisos"
+  },
+  "Sistema": {
+   "Instalación y actualización": "instalar o actualizar programas",
+   "Error del programa": "cierres inesperados u otros errores"
+  }
+ },
+ "categoria_en_base": {
+  "Artículo / Stock": "Artículo / Stock / Inventario"
+ }
+}

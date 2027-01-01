@@ -1,0 +1,90 @@
+### Formato de entrada (`entrada\r<ronda>\parte_NN.jsonl`)
+Una línea por ticket:
+```json
+{"ticket": 9000001, "asunto": "...", "descripcion": "...",
+ "tecnico": [{"nota_privada": false, "texto": "..."}],
+ "cliente": "ultimo mensaje del cliente o null",
+ "senales": {"tiene_tecnico": true, "solo_fusion": false,
+             "cliente_despues": true, "exito_tecnico": false}}
+```
+- `tecnico`: últimas 3 respuestas del técnico; `nota_privada` marca nota interna.
+- `senales` ya viene calculado por el script. Si `tiene_tecnico=false` o
+  `solo_fusion=true`: `causa`/`accion` null y `confianza` 0, sin analizar.
+- `cliente_despues=true` es la única base automática para `resuelto: "si"`;
+  igual hay que leer el texto para confirmar.
+
+### Formato de salida (`partes\r<ronda>_parte_NN.jsonl`)
+```json
+{"ticket": N, "causa": "...", "accion": "...", "modalidad": "respuesta"|"base_datos"|"coordinacion"|null, "gestion": "Usuario"|"Técnico"|"Sistema"|"Externo"|"Infraestructura"|null, "resuelto": "si"|"no"|null, "confianza": 0.0, "producto": "...", "motivo": "...", "categoria": "...", "subcategoria": "...", "prioridad": "..."}
+```
+- `causa`: el problema o la necesidad concreta que motivó el ticket, en una frase.
+  Si es una solicitud (alta, instalación, acceso, cambio), decí **qué faltaba o
+  estaba mal** ("puesto nuevo sin configurar", "sin acceso de lectura a la
+  base"), no el nombre del trámite ("implementación del maestro...", "solicitud
+  de acceso"). Si hay dos problemas, elegí el que resolvió el técnico.
+- `accion`: qué hizo el técnico. Si no hubo respuesta técnica (solo notas de
+  fusión o pedidos de datos), va `null`.
+- `modalidad`: cómo se resuelve el ticket:
+  - `"respuesta"`: solo se responde, p. ej. se indica la ruta a un listado o pantalla.
+  - `"base_datos"`: se ejecuta una acción que modifica datos (INSERT/UPDATE/DELETE, SQL, procedimiento, carga o corrección en la base).
+  - `"coordinacion"`: hay que coordinar con el cliente (capacitación, actualización de versión, integración de terminales, visita agendada).
+  - `null` si no surge o es ambiguo.
+- `gestion`: de quién es la gestión, según lo que originó el ticket. Ponerla en
+  toda fila con `accion` no nula, decidiendo en este orden:
+  - `"Sistema"`: falla o error del programa (bug).
+  - `"Externo"`: depende de un tercero (organismo fiscal, banco, proveedor
+    externo). No alcanza con que el ticket lo mencione.
+  - `"Infraestructura"`: PC, red, servidor, disco, energía, impresora u otro equipo.
+  - `"Usuario"`: el cliente lo puede resolver él mismo con nuestra indicación
+    o instructivo (rutas de listados, cómo cargar algo).
+  - `"Técnico"`: el cliente no lo puede hacer él y lo hace soporte (dar
+    permisos, corregir datos en la base, configurar, integrar, actualizar),
+    **aunque lo haya preguntado como consulta**.
+  - `null` si no alcanza para saberlo.
+- `resuelto`: "si" solo con confirmación del cliente o resultado claramente
+  exitoso; "no" si quedó sin resolver; si no, null.
+- `confianza`: 0,85–1,0 si causa y acción son explícitas y hay confirmación o
+  éxito claro; 0,6–0,8 si son claras pero sin confirmación; 0,3–0,5 si falta
+  detalle, hay dos temas o la redacción es ambigua; 0,15–0,2 si no hay
+  respuesta técnica.
+- No copiar contraseñas, IDs de TeamViewer, teléfonos ni correos.
+
+### Clasificación del ticket
+Ponerla en toda fila con `accion` no nula, con los nombres exactos; `null` si no
+alcanza para saberlo. Se decide con lo que realmente pasó, no con lo que decía
+el ticket al entrar.
+- `producto`: uno de la lista `productos` de `config/marca.local.json`; ante la
+  duda, el primero.
+- `motivo`: `Problemas` (algo falla o da error); `Consultas / Reportes` (pregunta como hacer algo o pide un informe); `Configuración / Instalación` (configurar, instalar, habilitar o dar de alta); `Modificaciones` (cambiar o corregir un dato ya cargado); `Anulaciones / Eliminaciones` (anular o borrar algo ya cargado); `Actualizaciones` (actualizar version del sistema, maestros o listas); `Llamada` (solo registra una llamada telefonica); `Alarmas` (aviso automatico de un monitor).
+- `prioridad`, por el impacto real y no por la que puso el cliente:
+  - `Urgente`: **todo** el cliente no puede facturar y no hay alternativa. Un
+    solo puesto es `Alta`; si hay una alternativa manual, no es urgente.
+  - `Alta`: falla algo importante o vence una presentación.
+  - `Media`: errores o diferencias, pero el cliente puede operar.
+  - `Baja`: consultas, altas y configuraciones.
+- `categoria` y `subcategoria` (elegir la subcategoría; la categoría es la suya):
+
+- **Comprobantes / Facturación**: `Emisión de facturas` (error o falla al emitir o imprimir una factura); `Anulación y notas de crédito o débito` (anular o corregir comprobantes).
+- **Caja y tesorería**: `Caja y diferencias` (faltantes, sobrantes, movimientos de caja); `Cheques` (cartera, rechazados, talonarios); `Vales` (vales de clientes).
+- **Artículo / Stock**: `Alta y modificación de artículos` (crear, habilitar o borrar artículos); `Precios` (listas y cambios de precio); `Stock y movimientos` (existencias, ingresos, egresos, transferencias).
+- **Usuarios / Acceso**: `Contraseñas y bloqueos` (no puede entrar, clave); `Altas y permisos` (crear usuarios, roles, permisos).
+- **Sistema**: `Instalación y actualización` (instalar o actualizar programas); `Error del programa` (cierres inesperados u otros errores).
+
+### Campos opcionales de enlace al grafo
+Si no hay evidencia, omitirlos o poner `null`. **`objetos` y `fusionado_con`
+son obligatorios cuando el ticket los muestra** (SQL con tablas, o notas de
+fusión): el cargador los vincula solo y lo que no se anote no se vincula. `unir` valida
+la forma; el vocabulario real se valida al cargar y lo que no exista se
+descarta (no se crean tags ni artículos).
+- `modalidad`: obligatoria desde ahora en toda fila con `accion` no nula.
+- `conocimiento`: ids de `conocimiento.Articulo` ya existentes que explican la
+  solución (hasta 3). Nunca inventar ids; sin candidato, omitir.
+- `objetos`: tablas reales tocadas o consultadas, `dbo.Tabla`, tomadas del SQL
+  del técnico (p. ej. `dbo.TablaDemo`). Hasta 6.
+- `version`: versión del producto citada en el ticket (p. ej. `1.2.3.4`).
+- `externo`: `fiscal`, `proveedor`, `red` o `cliente` cuando la causa
+  está fuera del sistema (memoria fiscal bloqueada, puerto cerrado por el
+  proveedor, archivo mal enviado). Solo con `resuelto` `no` o `null`.
+- `fusionado_con`: tickets de las notas de fusión ("se fusionará con el ticket
+  N", "Combinado con el ticket N").
+

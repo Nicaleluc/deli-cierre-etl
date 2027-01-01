@@ -1,0 +1,6 @@
+﻿azure-functions>=1.18,<2
+pyodbc>=5
+azure-identity>=1.15
+openai>=1.40
+requests>=2.31
+pytest>=8

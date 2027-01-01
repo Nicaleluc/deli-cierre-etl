@@ -1,0 +1,8 @@
+{
+  "sistema": "Sistema Demo",
+  "productos": ["Producto Demo", "Modulo Demo"],
+  "firma": "Saludos. Soporte Demo",
+  "foundry_endpoint": "https://<recurso>.openai.azure.com/",
+  "palabras_ignoradas": ["sistema", "demo"],
+  "externos": ["proveedor-demo"]
+}
