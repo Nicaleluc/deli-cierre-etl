@@ -1,5 +1,7 @@
 # deli-cierre-etl
 
+[![tests](https://github.com/Nicaleluc/deli-cierre-etl/actions/workflows/tests.yml/badge.svg)](https://github.com/Nicaleluc/deli-cierre-etl/actions/workflows/tests.yml)
+
 Cierre de tickets de Freshdesk: toma los resueltos, analiza causa y solución con
 un modelo y carga diagnóstico, clasificación y enlaces del grafo en SQL Server.
 
